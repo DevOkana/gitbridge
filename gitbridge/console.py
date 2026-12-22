@@ -408,8 +408,10 @@ def turn_on(config: Config) -> None:
         say(f"No se ha podido activar el segundo plano: {exc}")
         return
     say(f"Segundo plano activado: {background.describe_schedule(config.schedule)}.")
-    say("Funciona mientras tengas la sesión abierta. Para que siga también al cerrarla:")
-    say(f"  loginctl enable-linger {getpass.getuser()}")
+    if not background.stays_after_logout():
+        say("Funciona mientras tengas la sesión abierta. Para que siga también al cerrarla:")
+        say(f"  loginctl enable-linger {getpass.getuser()}")
+    say(f"Registro: {background.log_command()}")
 
 
 def friendly_log(record: dict[str, Any]) -> None:

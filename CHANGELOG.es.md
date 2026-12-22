@@ -5,6 +5,16 @@
 Las versiones siguen [SemVer 2.0.0](https://semver.org/lang/es/). Mientras la versión
 sea `0.y.z`, los comandos y la configuración pueden cambiar entre versiones menores.
 
+## [0.1.1] - 2026-12-22
+
+### Corregido
+
+- El segundo plano no se podía activar desde terminales sin variables de sesión (`su`,
+  algunos accesos por SSH). Ahora se encuentra sola la sesión de systemd del usuario.
+- Como root, el segundo plano usa un servicio del sistema, que también funciona en
+  contenedores y servidores sin sesión de usuario.
+- Si no hay ninguna sesión, se muestra el comando exacto que hay que ejecutar.
+
 ## [0.1.0] - 2026-12-22
 
 Primera versión utilizable.

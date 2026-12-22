@@ -166,3 +166,51 @@ def test_local_names_round_trip_and_validation(tmp_path):
             assert bad in fh.read()
         with pytest.raises(ConfigError, match="local_names"):
             load_config(path)
+
+
+@pytest.fixture
+def systemd(monkeypatch, tmp_path):
+    """Records systemctl calls; HOME and the system unit directory are temporary."""
+    fake = NS(calls=[], code=0, uid=1000)
+
+    def run(command, env=None, **kwargs):
+        fake.calls.append((command, env))
+        return NS(returncode=fake.code, stdout="", stderr="no bus")
+
+    monkeypatch.setattr(background.subprocess, "run", run)
+    monkeypatch.setattr(background.os, "geteuid", lambda: fake.uid)
+    monkeypatch.setattr(background, "SYSTEM_UNIT_DIR", tmp_path / "system")
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.delenv("XDG_CONFIG_HOME", raising=False)
+    return fake
+
+
+def test_shell_without_session_variables_finds_the_user_session(systemd, monkeypatch, tmp_path):
+    for name in ("XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setattr(background.os.path, "isdir", lambda p: True)
+    background.enable("/c.toml", str(tmp_path / "data"), "daily")
+    command, env = systemd.calls[0]
+    assert command[:2] == ["systemctl", "--user"]
+    assert env["XDG_RUNTIME_DIR"] == f"/run/user/{background.os.getuid()}"
+    assert (tmp_path / ".config/systemd/user/gitbridge.timer").exists()
+
+
+def test_without_any_session_it_says_what_to_run_and_leaves_nothing(systemd, tmp_path):
+    systemd.code = 1
+    with pytest.raises(Exception, match="sudo loginctl enable-linger"):
+        background.enable("/c.toml", str(tmp_path / "data"), "daily")
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_root_uses_system_units_and_respects_foreign_ones(systemd, tmp_path):
+    systemd.uid = 0
+    background.enable("/c.toml", str(tmp_path / "data"), "daily")
+    background.enable("/c.toml", str(tmp_path / "data"), "hourly")
+    assert all("--user" not in command for command, _ in systemd.calls)
+    service = tmp_path / "system" / "gitbridge.service"
+    assert "User=root" in service.read_text() and background.stays_after_logout()
+    service.write_text("[Service]\nExecStart=/opt/other\n")
+    with pytest.raises(Exception, match="no se sobrescribe"):
+        background.enable("/c.toml", str(tmp_path / "data"), "daily")
+    assert "/opt/other" in service.read_text()

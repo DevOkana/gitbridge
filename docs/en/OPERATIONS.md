@@ -147,9 +147,12 @@ it before saving. On a server:
 | `push mirror detected` | Remove the push mirror: it would publish what was imported |
 | `API budget exhausted` | Normal in a large first copy: the next cycle continues |
 | `another GitBridge process holds the state lock` | A cycle is already running |
+| `$DBUS_SESSION_BUS_ADDRESS and $XDG_RUNTIME_DIR not defined` | Fixed in 0.1.1. With 0.1.0, run `export XDG_RUNTIME_DIR=/run/user/$(id -u)` first |
+| `tu usuario no tiene una sesión de systemd` | No systemd session for your user: `sudo loginctl enable-linger $USER`, then `gitbridge config` |
 | Stops syncing when you log out | `loginctl enable-linger $USER` |
 
-Background log: `journalctl --user -u gitbridge.service`.
+Background log: `journalctl --user -u gitbridge.service` (without `--user` if you set it up
+as root, which uses a system service).
 
 ## 11. Limitations
 

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gitbridge"
-version = "0.1.0"
+version = "0.1.1"
 description = "One-way continuous GitHub -> Forgejo replica with native pull requests"
 readme = "README.md"
 requires-python = ">=3.11"

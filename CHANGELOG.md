@@ -5,6 +5,16 @@
 Versions follow [SemVer 2.0.0](https://semver.org/). While the version is `0.y.z`,
 commands and configuration may change between minor versions.
 
+## [0.1.1] - 2026-12-22
+
+### Fixed
+
+- Background mode could not be enabled from shells without session variables (`su`, some
+  SSH logins). The user's systemd session is now found automatically.
+- As root, background mode now uses a system service, which also works in containers and
+  servers without a user session.
+- If there is no session at all, the exact command to run is shown.
+
 ## [0.1.0] - 2026-12-22
 
 First usable release.
