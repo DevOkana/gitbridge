@@ -1,0 +1,34 @@
+[Unit]
+Description=GitBridge GitHub -> Forgejo sync cycle
+Wants=network-online.target
+After=network-online.target
+# Human authorization gate: create this file only after the pilot is approved.
+ConditionPathExists=/etc/gitbridge/AUTHORIZED
+ConditionPathExists=/etc/gitbridge/config.toml
+
+[Service]
+Type=oneshot
+User=gitbridge
+Group=gitbridge
+ExecStart=/usr/local/bin/gitbridge sync --selected --apply -c /etc/gitbridge/config.toml
+StateDirectory=gitbridge
+RuntimeDirectory=gitbridge
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ReadOnlyPaths=/etc/gitbridge
+ReadWritePaths=/var/lib/gitbridge
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+LockPersonality=true
+MemoryMax=1G
+TasksMax=64
+TimeoutStartSec=1h

@@ -1,0 +1,71 @@
+# All keys / todas las claves: docs/en/MANUAL.md · docs/es/MANUAL.md
+# Ejemplo comentado. `gitbridge config` genera este fichero por ti.
+[github]
+organization = "mi-cuenta"       # usuario u organización de GitHub
+api_url = "https://api.github.com"
+git_host = "github.com"
+token_file = "/etc/gitbridge/secrets/github-read-token"
+include_private = true
+
+[forgejo]
+url = "https://forgejo.example.lan"
+organization = "mi-organizacion" # organización, o el usuario dueño del token
+token_file = "/etc/gitbridge/secrets/forgejo-token"
+ca_file = "/etc/gitbridge/ca/root-ca.pem"
+private_by_default = true
+
+[storage]
+state_db = "/var/lib/gitbridge/state.sqlite3"
+git_cache = "/var/lib/gitbridge/git"
+archive_dir = "/var/lib/gitbridge/archive"
+
+[safety]
+allow_all = false
+auto_create_new_repos = false
+allow_adoption = false
+allow_remote_writes = false # immutable false; reject true
+allow_deletes = false
+allow_workflow_execution = false
+require_private_destination = true
+# true: actualiza una PR rebasada en GitHub retirando un instante la protección
+# de upstream/pr/* (se restaura al terminar). false: conflicto + snapshot.
+allow_pr_rewrite = false
+repo_allowlist = ["mi-repo"]
+# Repositorios que ya existían en Forgejo y has aceptado vincular. Requiere
+# allow_adoption = true: pasan a privados, sin Actions, y conservan sus webhooks.
+adopt_repos = []
+
+[sync]
+code_interval_seconds = 120
+metadata_interval_seconds = 120
+discovery_interval_seconds = 300
+release_interval_seconds = 900
+reconcile_interval_seconds = 86400
+max_concurrency = 1
+sync_issues = true
+sync_pull_requests = true
+sync_conversation_comments = true
+sync_labels = true
+sync_milestones = true
+sync_reviews = false # activar tras validar compatibilidad; archivar datos si corresponde
+sync_releases = false
+sync_lfs = false
+sync_wiki = false
+sync_attachments = false
+preserve_local_state = true
+preserve_deleted_source_objects = true
+
+[refs]
+branch_prefix = "upstream/branches/"
+pr_prefix = "upstream/pr/"
+tag_prefix = "upstream/"
+archive_prefix = "upstream-history/"
+
+# Nombre en Forgejo cuando no es el mismo que en GitHub.
+[local_names]
+# web = "web-github"
+
+[schedule]
+# Solo para `gitbridge config` (segundo plano de usuario):
+# daily, 6h, hourly, 15m, weekly, o un intervalo como 45m u 8h.
+every = "daily"

@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+build/
+dist/
+*.egg-info/
+
+# Estado, configuración local y secretos
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+.state/
+.runtime/
+/config.toml
+secrets/
+*token*.txt
+gitbridge-gh-token
+*.pem
+*.key
+
+# Configuración personal de editores y herramientas
+/.*
+!/.gitignore
+/*.json
+
+# Copias y descargas
+*.zip
+*.bak
+*~
+.DS_Store

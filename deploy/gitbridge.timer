@@ -1,0 +1,12 @@
+[Unit]
+Description=Run the GitBridge sync cycle periodically
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=120s
+RandomizedDelaySec=15s
+Persistent=true
+Unit=gitbridge.service
+
+[Install]
+WantedBy=timers.target
